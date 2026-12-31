@@ -54,6 +54,9 @@
           });
 
           default = gh-pulse;
+
+          # CI runs these scanners.
+          inherit (pkgs) gosec govulncheck;
         }
       );
 
