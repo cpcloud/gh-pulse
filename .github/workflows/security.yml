@@ -28,11 +28,14 @@ jobs:
           egress-policy: block
           allowed-endpoints: >
             api.github.com:443
+            cache.nixos.org:443
+            codeload.github.com:443
             github.com:443
             github-releases.githubusercontent.com:443
             objects.githubusercontent.com:443
             proxy.golang.org:443
             release-assets.githubusercontent.com:443
+            releases.nixos.org:443
             storage.googleapis.com:443
             sum.golang.org:443
             vuln.go.dev:443
@@ -51,13 +54,16 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      - name: Install Nix
+        uses: cachix/install-nix-action@630ae543ea3a38a9a4166f03376c02c50f408342 # v31.11.0
+
+      # Both scanners come from the nixpkgs in flake.lock and use the Go set up
+      # above.
       - name: Run gosec
-        # renovate: datasource=go depName=github.com/securego/gosec/v2
-        run: go run github.com/securego/gosec/v2/cmd/gosec@v2.28.0 ./...
+        run: nix run --inputs-from . 'nixpkgs#gosec' -- ./...
 
       - name: Check known vulnerabilities
-        # renovate: datasource=go depName=golang.org/x/vuln
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./...
+        run: nix run --inputs-from . 'nixpkgs#govulncheck' -- ./...
 
   secret-scan:
     name: Secret scan
